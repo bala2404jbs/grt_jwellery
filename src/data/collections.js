@@ -1,0 +1,276 @@
+export const COLLECTIONS_ITEMS = [
+  {
+    slug: 'lakshmi-nakshi-bridal-haram',
+    name: 'Ashtalakshmi Nakshi Bridal Haram',
+    collection: 'Temple Bridal',
+    category: 'Necklaces',
+    metal: '22K Gold',
+    purity: '916 HUID',
+    netWeightGrams: 78.4,
+    grossWeightGrams: 82.6,
+    stoneWeightGrams: 4.2,
+    makingChargePct: 14,
+    stoneCharge: 18500,
+    huid: 'GRT9A4K21',
+    image: '/images/hero-bridal-haram.jpg',
+    description:
+      'Hand-chased 22K temple haram featuring eight sacred Ashtalakshmi medallions, sculpted peacock side-clasps, and natural Burmese-cut Kemp ruby cabochons finished in antique Geru patina.',
+    artisanNotes: '140 hours of hand repoussé by our Chennai master sthapathi guild.',
+    featured: true,
+  },
+  {
+    slug: 'meenakshi-temple-jhumka',
+    name: 'Meenakshi Peacock Pearl Jhumkas',
+    collection: 'Temple Bridal',
+    category: 'Jhumkas',
+    metal: '22K Gold',
+    purity: '916 HUID',
+    netWeightGrams: 22.8,
+    grossWeightGrams: 24.1,
+    stoneWeightGrams: 1.3,
+    makingChargePct: 12,
+    stoneCharge: 4200,
+    huid: 'GRT7M2P88',
+    image: '/images/collection-jhumkas.jpg',
+    description:
+      'Classic bell-dome temple jhumkas crowned with twin dancing peacocks, emerald cabochon drops, and hand-strung freshwater pearl fringe.',
+    artisanNotes: 'Balanced centre of gravity with concealed comfort-lock ear support.',
+    featured: true,
+  },
+  {
+    slug: 'oriana-lumiere-diamond-collar',
+    name: 'Oriana Lumière VVS Collar Necklace',
+    collection: 'Oriana Diamonds',
+    category: 'Necklaces',
+    metal: 'Diamond',
+    purity: '18K Gold · EF-VVS',
+    netWeightGrams: 28.5,
+    grossWeightGrams: 30.2,
+    stoneWeightGrams: 1.7,
+    caratWeight: 4.65,
+    makingChargePct: 16,
+    stoneCharge: 298000,
+    huid: 'ORI4D9V12',
+    image: '/images/collection-diamond.jpg',
+    description:
+      'Architectural 18K champagne-white gold collar set with 4.65 carats of IGI-certified EF-VVS natural diamonds in graduated marquise and round brilliant clusters.',
+    artisanNotes: 'Micro-pavé open gallery engineered to maximise light return.',
+    featured: true,
+  },
+  {
+    slug: 'kemp-chola-kada-bangles',
+    name: 'Chola Kemp & Nakshi Kada Pair',
+    collection: 'Temple Bridal',
+    category: 'Bangles',
+    metal: '22K Gold',
+    purity: '916 HUID',
+    netWeightGrams: 46.2,
+    grossWeightGrams: 48.0,
+    stoneWeightGrams: 1.8,
+    makingChargePct: 13,
+    stoneCharge: 9600,
+    huid: 'GRT3C8B54',
+    image: '/images/collection-bangles.jpg',
+    description:
+      'Hinged temple bridal kadas showcasing alternating makara motifs and deep ruby Kemp channels, fitted with double screw-lock clasps.',
+    artisanNotes: 'Custom-sized across 2-2 to 2-8 bangle gauges within 7 days.',
+    featured: false,
+  },
+  {
+    slug: 'platinum-eternity-duo-bands',
+    name: 'Evara 950 Platinum & Rose Gold Duo',
+    collection: 'Platinum Love',
+    category: 'Rings',
+    metal: 'Platinum',
+    purity: 'Pt 950 · PGI Certified',
+    netWeightGrams: 11.4,
+    grossWeightGrams: 11.6,
+    stoneWeightGrams: 0.2,
+    caratWeight: 0.18,
+    makingChargePct: 15,
+    stoneCharge: 19500,
+    huid: 'PT95E7R03',
+    image: '/images/collection-platinum.jpg',
+    description:
+      'Dual-tone PGI-certified 950 Platinum couple bands accented with an inlaid 18K champagne-gold bevel and tension-set solitaire diamond.',
+    artisanNotes: 'Comfort-fit domed inner profile with lifetime complimentary repolish.',
+    featured: true,
+  },
+  {
+    slug: 'kanchi-kasu-mala-heritage',
+    name: 'Kanchi 108-Coin Kasu Mala',
+    collection: 'Heritage 22K',
+    category: 'Necklaces',
+    metal: '22K Gold',
+    purity: '916 HUID',
+    netWeightGrams: 54.0,
+    grossWeightGrams: 54.0,
+    stoneWeightGrams: 0,
+    makingChargePct: 11,
+    stoneCharge: 0,
+    huid: 'GRT5K1M90',
+    image: '/images/hero-bridal-haram.jpg',
+    description:
+      'Timeless South Indian overlapping coin necklace struck with crisp Goddess Lakshmi dies and linked by flexible hand-soldered silk-mesh backing.',
+    artisanNotes: 'Zero stone weight — 100% pure 22K net gold investment piece.',
+    featured: true,
+  },
+  {
+    slug: 'navaratna-royal-solitaire-ring',
+    name: 'Navaratna Royal Heritage Ring',
+    collection: 'Heritage 22K',
+    category: 'Rings',
+    metal: '22K Gold',
+    purity: '916 HUID',
+    netWeightGrams: 8.6,
+    grossWeightGrams: 9.8,
+    stoneWeightGrams: 1.2,
+    makingChargePct: 12,
+    stoneCharge: 14800,
+    huid: 'GRT2N6R19',
+    image: '/images/collection-bangles.jpg',
+    description:
+      'Auspicious nine-gemstone floral cluster featuring natural ruby centre surrounded by pearl, coral, emerald, yellow sapphire, diamond, blue sapphire, hessonite, and cat’s eye.',
+    artisanNotes: 'Open-back Vedic setting for unobstructed gemstone contact.',
+    featured: false,
+  },
+  {
+    slug: 'thulasi-daily-gold-chain',
+    name: 'Thulasi Hand-Woven Box Chain',
+    collection: 'Everyday Fine',
+    category: 'Chains',
+    metal: '22K Gold',
+    purity: '916 HUID',
+    netWeightGrams: 16.0,
+    grossWeightGrams: 16.0,
+    stoneWeightGrams: 0,
+    makingChargePct: 8.5,
+    stoneCharge: 0,
+    huid: 'GRT8T4C07',
+    image: '/images/craft-goldsmith.jpg',
+    description:
+      'Supple everyday 20-inch 22K box-link gold chain engineered for tensile strength and effortless layering with thali or diamond pendants.',
+    artisanNotes: 'Eligible for full 0% making-charge waiver under Golden Eleven Flexi.',
+    featured: false,
+  },
+  {
+    slug: 'oriana-rose-twilight-bangle',
+    name: 'Oriana Rose Gold Illusion Bracelet',
+    collection: 'Oriana Diamonds',
+    category: 'Bangles',
+    metal: '18K Rose/Yellow',
+    purity: '18K 750 · EF-VVS',
+    netWeightGrams: 14.2,
+    grossWeightGrams: 14.7,
+    stoneWeightGrams: 0.5,
+    caratWeight: 1.35,
+    makingChargePct: 15,
+    stoneCharge: 94000,
+    huid: 'ORI9B3L41',
+    image: '/images/collection-diamond.jpg',
+    description:
+      'Minimalist 18K rose gold oval bangle highlighted by alternating baguette and round VVS diamonds in a sleek hinged clasp.',
+    artisanNotes: 'Stacks cleanly alongside traditional 22K gold bangles.',
+    featured: false,
+  },
+  {
+    slug: 'kamakshi-nakshi-silver-deepam',
+    name: 'Kamakshi Nakshi 925 Silver Deepam',
+    collection: 'Silver & Pooja',
+    category: 'Coins',
+    metal: 'Silver',
+    purity: '925 Sterling',
+    netWeightGrams: 185.0,
+    grossWeightGrams: 185.0,
+    stoneWeightGrams: 0,
+    makingChargePct: 18,
+    stoneCharge: 0,
+    huid: 'GRT925S44',
+    image: '/images/collection-silver.jpg',
+    description:
+      'Heirloom 925 sterling silver Kamakshi Amman oil lamp hand-embossed with traditional temple arch, elephant base, and tarnish-resistant finish.',
+    artisanNotes: 'Delivered in velvet pooja chest with purity assay certificate.',
+    featured: false,
+  },
+  {
+    slug: 'lakshmi-24k-minted-coin-10g',
+    name: 'GRT 24K (999) Lakshmi Gold Coin — 10g',
+    collection: 'Heritage 22K',
+    category: 'Coins',
+    metal: '22K Gold',
+    purity: '24K 999 Assay',
+    netWeightGrams: 10.0,
+    grossWeightGrams: 10.0,
+    stoneWeightGrams: 0,
+    makingChargePct: 3.5,
+    stoneCharge: 0,
+    huid: 'BULLION-999-10',
+    image: '/images/hero-bridal-haram.jpg',
+    description:
+      'Tamper-evident CertiCard blister-sealed 10 gram 999 fine gold coin minted with classic GRT Goddess Lakshmi relief.',
+    artisanNotes: '100% instant exchange value at prevailing 24K board rate.',
+    featured: false,
+  },
+  {
+    slug: 'velvet-mangalsutra-diamond-pendant',
+    name: 'Aadhya Vati Diamond Thali Chain',
+    collection: 'Oriana Diamonds',
+    category: 'Chains',
+    metal: '18K Rose/Yellow',
+    purity: '18K 750 · VVS',
+    netWeightGrams: 12.8,
+    grossWeightGrams: 13.1,
+    stoneWeightGrams: 0.3,
+    caratWeight: 0.85,
+    makingChargePct: 14,
+    stoneCharge: 58500,
+    huid: 'ORI6M8T22',
+    image: '/images/collection-diamond.jpg',
+    description:
+      'Contemporary black-bead 18K yellow gold thali chain featuring twin lotus-cup diamond motifs crafted for effortless daily wear.',
+    artisanNotes: 'Adjustable 16" and 18" jump-ring clasp.',
+    featured: false,
+  },
+];
+
+export const CATEGORIES = ['All', 'Necklaces', 'Bangles', 'Jhumkas', 'Rings', 'Chains', 'Coins'];
+export const METALS = ['All', '22K Gold', '18K Rose/Yellow', 'Diamond', 'Platinum', 'Silver'];
+export const SUB_COLLECTIONS = [
+  'All',
+  'Temple Bridal',
+  'Heritage 22K',
+  'Oriana Diamonds',
+  'Platinum Love',
+  'Everyday Fine',
+  'Silver & Pooja',
+];
+
+export function computeItemBreakup(item, cityRate) {
+  let perGram = cityRate.k22;
+  if (item.metal === '18K Rose/Yellow' || item.metal === 'Diamond') {
+    perGram = cityRate.k18;
+  } else if (item.metal === 'Platinum') {
+    perGram = 3250; // Platinum 950 indicative per-gram rate
+  } else if (item.metal === 'Silver') {
+    perGram = cityRate.silver;
+  } else if (item.purity.includes('24K')) {
+    perGram = cityRate.k24;
+  }
+
+  const metalValue = Math.round(item.netWeightGrams * perGram);
+  const makingCharges = Math.round((metalValue * item.makingChargePct) / 100);
+  const stoneValue = item.stoneCharge || 0;
+  const subTotal = metalValue + makingCharges + stoneValue;
+  const gst = Math.round(subTotal * 0.03);
+  const total = subTotal + gst;
+
+  return {
+    perGram,
+    metalValue,
+    makingCharges,
+    stoneValue,
+    subTotal,
+    gst,
+    total,
+  };
+}

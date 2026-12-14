@@ -1,0 +1,125 @@
+export const BRAND = {
+  name: 'GRT Jewellers',
+  shortName: 'GRT',
+  founded: 1964,
+  founder: 'G. Rajendran',
+  tagline: 'Pure Trust. Sacred Craft. Since 1964.',
+  heroEyebrow: 'Since 1964 · Chennai Flagship Heritage',
+  heroHeading: 'South India’s *Sacred* House of *Pure* Gold',
+  heroSub:
+    'Six decades of BIS 916 HUID hallmarked craftsmanship, temple nakshi artistry, transparent rate tags, and generational family trust across South India.',
+  whatsappNumber: '919080556535',
+  conciergePhone: '+91 44 2346 1515',
+  conciergeEmail: 'concierge@grtjewellers.com',
+  headquarters: '136, Usman Road, T. Nagar, Chennai 600017',
+  pillars: [
+    {
+      id: 'jewellery',
+      title: 'Jewellery',
+      kicker: 'Pillar 01',
+      summary: '22K Temple Nakshi, Bridal Harams, Oriana Diamonds, 950 Platinum & Silver Pooja Articles.',
+      route: '/collections',
+      links: [
+        { label: 'Bridal & Temple Nakshi', to: '/collections?collection=Temple%20Bridal' },
+        { label: '22K Heritage Gold', to: '/collections?metal=22K%20Gold' },
+        { label: 'Oriana Diamonds', to: '/collections?metal=Diamond' },
+        { label: '950 Platinum Love Bands', to: '/collections?metal=Platinum' },
+        { label: 'Silver & Pooja Articles', to: '/collections?metal=Silver' },
+      ],
+    },
+    {
+      id: 'savings',
+      title: 'Savings Plans',
+      kicker: 'Pillar 02',
+      summary: 'Golden Eleven Monthly Plan with zero making charges, 24K Digi Gold & Advance Rate Lock.',
+      route: '/savings-plans',
+      links: [
+        { label: 'Golden Eleven Monthly Plan', to: '/savings-plans' },
+        { label: '24K Digi Gold Vault', to: '/digi-gold' },
+        { label: 'Advance Gold Booking', to: '/savings-plans#advance-booking' },
+        { label: 'Maturity Estimator', to: '/savings-plans#calculator' },
+      ],
+    },
+    {
+      id: 'exchange',
+      title: 'Exchange & Care',
+      kicker: 'Pillar 03',
+      summary: 'Zero-deduction old gold upgrade, XRF spectrometer purity check, BIS HUID & custom bridal ateliers.',
+      route: '/exchange',
+      links: [
+        { label: 'Old Gold Exchange Calculator', to: '/exchange' },
+        { label: 'Purity & HUID Transparency', to: '/purity' },
+        { label: 'Book Bridal / Video Visit', to: '/book-appointment' },
+        { label: 'Showroom Locator', to: '/showrooms' },
+      ],
+    },
+  ],
+  promises: [
+    {
+      number: '01',
+      title: 'BIS 916 HUID Hallmarked',
+      subtitle: 'Laser-etched 6-digit traceability on every gold ornament',
+      detail:
+        'Every 22K and 18K ornament passes mandatory BIS HUID certification, stamped with an unalterable alphanumeric identity verifiable on the BIS Care registry.',
+      image: '/images/craft-goldsmith.jpg',
+      route: '/purity',
+      tag: '100% Certified',
+    },
+    {
+      number: '02',
+      title: 'Temple Nakshi Heritage',
+      subtitle: 'Hand-chased Chola & Vijayanagara iconography',
+      detail:
+        'Master sthapathis in Chennai and Coimbatore hand-sculpt Lakshmi coins, Peacock vankis, and Kemp stone harams using centuries-old repoussé and granulation.',
+      image: '/images/hero-bridal-haram.jpg',
+      route: '/collections?collection=Temple%20Bridal',
+      tag: 'Bridal Atelier',
+    },
+    {
+      number: '03',
+      title: 'Transparent Rate Tags',
+      subtitle: 'Itemised metal, stone, making & 3% GST breakup',
+      detail:
+        'Zero hidden wastage math. Every showroom tag and digital listing displays exact net gold weight, city rate per gram, making fee, and statutory GST.',
+      image: '/images/collection-platinum.jpg',
+      route: '/purity#estimator',
+      tag: 'Open Pricing',
+    },
+    {
+      number: '04',
+      title: 'Zero-Deduction Old Gold',
+      subtitle: 'Non-destructive XRF karatmeter testing in front of you',
+      detail:
+        'Bring heirloom or broken gold from any jeweller. Watch live XRF purity measurement and receive 100% value credit on new jewellery upgrades.',
+      image: '/images/craft-goldsmith.jpg',
+      route: '/exchange',
+      tag: 'Instant XRF',
+    },
+    {
+      number: '05',
+      title: 'Golden Eleven Advantage',
+      subtitle: '11 monthly instalments, up to 100% making charge waiver',
+      detail:
+        'Accumulate gold weight month by month at prevailing rates or lock value for wedding trousseaus with zero making charges up to 18%.',
+      image: '/images/collection-bangles.jpg',
+      route: '/savings-plans',
+      tag: 'Smart Trousseau',
+    },
+    {
+      number: '06',
+      title: 'Live Video Concierge',
+      subtitle: 'Try-on scale previews from T. Nagar to your home',
+      detail:
+        'Connect one-on-one with our senior bridal stylists over high-definition video call to inspect drape, clasp weight, and matching sets in real time.',
+      image: '/images/showroom-tnagar.jpg',
+      route: '/book-appointment',
+      tag: 'Video Shopping',
+    },
+  ],
+  stats: [
+    { value: 62, suffix: '+', label: 'Years of Heritage Trust' },
+    { value: 65, suffix: '+', label: 'South India & Global Showrooms' },
+    { value: 100, suffix: '%', label: 'BIS HUID Hallmarked Gold' },
+    { value: 0, suffix: '%', label: 'Melting Deduction on Upgrade' },
+  ],
+};
