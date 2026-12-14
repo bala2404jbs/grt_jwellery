@@ -29,7 +29,7 @@ const TILE_OPTIONS = MAPTILER_KEY
       maxZoom: 19,
     };
 
-export function ShowroomMap({ showrooms, activeId, onSelect, userCoords }) {
+export function ShowroomMap({ showrooms, activeId, onSelect, userCoords, routeCoords }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const tileLayerRef = useRef(null);
@@ -121,7 +121,13 @@ export function ShowroomMap({ showrooms, activeId, onSelect, userCoords }) {
 
     const active = showrooms.find((s) => s.id === activeId);
 
-    if (userCoords && active) {
+    if (routeCoords && routeCoords.length > 1) {
+      L.polyline(routeCoords, {
+        color: '#f6dc9b',
+        weight: 3.5,
+        opacity: 0.9,
+      }).addTo(layer);
+    } else if (userCoords && active) {
       L.polyline(
         [
           [userCoords.lat, userCoords.lng],
@@ -131,7 +137,7 @@ export function ShowroomMap({ showrooms, activeId, onSelect, userCoords }) {
           color: '#f6dc9b',
           weight: 2,
           dashArray: '6 6',
-          opacity: 0.78,
+          opacity: 0.72,
         }
       ).addTo(layer);
     }
@@ -158,7 +164,7 @@ export function ShowroomMap({ showrooms, activeId, onSelect, userCoords }) {
       const bounds = L.latLngBounds(showrooms.map((s) => [s.lat, s.lng]));
       map.fitBounds(bounds, { padding: [32, 32], maxZoom: 11 });
     }
-  }, [showrooms, activeId, onSelect, userCoords]);
+  }, [showrooms, activeId, onSelect, userCoords, routeCoords]);
 
   return (
     <div

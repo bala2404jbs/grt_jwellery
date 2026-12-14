@@ -55,3 +55,78 @@ export async function reverseGeocodeLabel(lat, lng) {
     return null;
   }
 }
+
+export function formatDuration(seconds) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return '';
+  const totalMins = Math.round(seconds / 60);
+  if (totalMins < 60) return `${totalMins} min`;
+  const hrs = Math.floor(totalMins / 60);
+  const mins = totalMins % 60;
+  return mins > 0 ? `${hrs} hr ${mins} min` : `${hrs} hr`;
+}
+
+/**
+ * Fetches real driving distances and durations from userCoords to all showrooms via OSRM Table API.
+ */
+export async function fetchRoadMatrix(userCoords, showrooms) {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5500);
+    const coordsStr = [
+      `${userCoords.lng},${userCoords.lat}`,
+      ...showrooms.map((s) => `${s.lng},${s.lat}`),
+    ].join(';');
+
+    const res = await fetch(
+      `https://router.project-osrm.org/table/v1/driving/${coordsStr}?sources=0&annotations=distance,duration`,
+      { signal: ctrl.signal }
+    );
+    clearTimeout(timer);
+    if (!res.ok) return null;
+
+    const data = await res.json();
+    const distances = data?.distances?.[0];
+    const durations = data?.durations?.[0];
+    if (!Array.isArray(distances) || !Array.isArray(durations)) return null;
+
+    const map = {};
+    showrooms.forEach((s, idx) => {
+      const meters = distances[idx + 1];
+      const secs = durations[idx + 1];
+      if (Number.isFinite(meters) && Number.isFinite(secs)) {
+        map[s.id] = {
+          roadKm: Math.round(meters / 1000),
+          durationSec: secs,
+          durationLabel: formatDuration(secs),
+        };
+      }
+    });
+    return map;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Fetches the driving route polyline coordinates ([lat, lng]) from userCoords to one showroom.
+ */
+export async function fetchDrivingRoute(userCoords, target) {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5500);
+    const res = await fetch(
+      `https://router.project-osrm.org/route/v1/driving/${userCoords.lng},${userCoords.lat};${target.lng},${target.lat}?overview=full&geometries=geojson`,
+      { signal: ctrl.signal }
+    );
+    clearTimeout(timer);
+    if (!res.ok) return null;
+
+    const data = await res.json();
+    const coords = data?.routes?.[0]?.geometry?.coordinates;
+    if (!Array.isArray(coords) || coords.length < 2) return null;
+    // Convert GeoJSON [lng, lat] -> Leaflet [lat, lng]
+    return coords.map(([lng, lat]) => [lat, lng]);
+  } catch {
+    return null;
+  }
+}

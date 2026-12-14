@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Clock, ExternalLink, LocateFixed, MapPin, Phone, Sparkles, Video } from 'lucide-react';
 import { SHOWROOMS } from '../data/showrooms';
 import { useGoldRates } from '../hooks/useGoldRates';
-import { haversineKm } from '../utils/geo';
+import { fetchDrivingRoute, fetchRoadMatrix, haversineKm } from '../utils/geo';
 import { ShowroomMap } from '../components/ShowroomMap';
 import { Reveal, SplitHeading } from '../components/motion';
 
@@ -17,6 +17,8 @@ export default function Showrooms() {
   const [selectedState, setSelectedState] = useState('All');
   const [selectedCity, setSelectedCity] = useState('All');
   const [activeId, setActiveId] = useState(SHOWROOMS[0].id);
+  const [roadMetrics, setRoadMetrics] = useState({});
+  const [routeCoords, setRouteCoords] = useState(null);
 
   const cities = useMemo(() => {
     const base =
@@ -31,19 +33,67 @@ export default function Showrooms() {
       if (selectedState !== 'All' && s.state !== selectedState) return false;
       if (selectedCity !== 'All' && s.city !== selectedCity) return false;
       return true;
-    }).map((s) => ({
-      ...s,
-      distanceKm: userCoords ? Math.round(haversineKm(userCoords.lat, userCoords.lng, s.lat, s.lng)) : null,
-    }));
+    }).map((s) => {
+      const road = roadMetrics[s.id];
+      const airKm = userCoords
+        ? Math.round(haversineKm(userCoords.lat, userCoords.lng, s.lat, s.lng))
+        : null;
+      return {
+        ...s,
+        distanceKm: road ? road.roadKm : airKm,
+        durationLabel: road ? road.durationLabel : '',
+        isRoadDistance: Boolean(road),
+      };
+    });
 
     if (userCoords) {
       return [...list].sort((a, b) => (a.distanceKm ?? 9999) - (b.distanceKm ?? 9999));
     }
     return list;
-  }, [selectedState, selectedCity, userCoords]);
+  }, [selectedState, selectedCity, userCoords, roadMetrics]);
 
   const activeShowroom =
     filtered.find((s) => s.id === activeId) || filtered[0] || SHOWROOMS[0];
+
+  useEffect(() => {
+    if (!userCoords) return undefined;
+    let cancelled = false;
+
+    fetchRoadMatrix(userCoords, SHOWROOMS).then((matrix) => {
+      if (cancelled || !matrix) return;
+      setRoadMetrics(matrix);
+      let closestId = SHOWROOMS[0].id;
+      let minKm = Infinity;
+      SHOWROOMS.forEach((s) => {
+        const km = matrix[s.id]?.roadKm ?? Infinity;
+        if (km < minKm) {
+          minKm = km;
+          closestId = s.id;
+        }
+      });
+      if (minKm < Infinity) {
+        setActiveId(closestId);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userCoords]);
+
+  useEffect(() => {
+    if (!userCoords || !activeShowroom) {
+      setRouteCoords(null);
+      return undefined;
+    }
+    let cancelled = false;
+    fetchDrivingRoute(userCoords, activeShowroom).then((pts) => {
+      if (!cancelled) setRouteCoords(pts);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userCoords, activeShowroom]);
 
   useEffect(() => {
     if (!userCoords) return;
@@ -198,6 +248,7 @@ export default function Showrooms() {
               activeId={activeShowroom?.id}
               onSelect={setActiveId}
               userCoords={userCoords}
+              routeCoords={routeCoords}
             />
           </div>
 
@@ -215,8 +266,10 @@ export default function Showrooms() {
                 </span>
               )}
               {activeShowroom.distanceKm !== null && activeShowroom.distanceKm !== undefined && (
-                <span className="pill pill-emerald" style={{ position: 'absolute', bottom: 12, right: 12 }}>
-                  ~{activeShowroom.distanceKm} km away
+                <span className="pill pill-emerald" style={{ position: 'absolute', bottom: 12, right: 12, whiteSpace: 'nowrap' }}>
+                  {activeShowroom.isRoadDistance
+                    ? `${activeShowroom.distanceKm} km · ${activeShowroom.durationLabel} drive`
+                    : `~${activeShowroom.distanceKm} km away`}
                 </span>
               )}
             </div>
@@ -296,17 +349,27 @@ export default function Showrooms() {
                 }}
               >
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <span style={{ fontSize: '0.76rem', color: 'var(--gold)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
                       {s.city}, {s.state}
                     </span>
-                    <div style={{ display: 'flex', gap: 6 }}>
+                    <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
                       {s.distanceKm !== null && (
-                        <span className="pill pill-emerald" style={{ fontSize: '0.7rem' }}>
-                          {s.distanceKm} km
+                        <span
+                          className="pill pill-emerald"
+                          style={{ fontSize: '0.72rem', whiteSpace: 'nowrap', flexShrink: 0 }}
+                        >
+                          {s.durationLabel ? `${s.distanceKm} km · ${s.durationLabel}` : `${s.distanceKm} km`}
                         </span>
                       )}
-                      {s.isFlagship && <span className="pill pill-gold">Flagship</span>}
+                      {s.isFlagship && (
+                        <span
+                          className="pill pill-gold"
+                          style={{ fontSize: '0.72rem', whiteSpace: 'nowrap', flexShrink: 0 }}
+                        >
+                          Flagship
+                        </span>
+                      )}
                     </div>
                   </div>
                   <h3 style={{ margin: '8px 0 8px', fontSize: '1.12rem' }}>{s.name}</h3>
