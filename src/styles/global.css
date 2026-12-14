@@ -11,6 +11,27 @@ html {
   scroll-behavior: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold-deep) var(--bg);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(217, 178, 95, 0.35);
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold);
 }
 
 body {
@@ -186,9 +207,33 @@ button {
 }
 
 .btn-primary {
+  position: relative;
+  overflow: hidden;
   background: var(--gold-grad);
   color: #141008;
   box-shadow: 0 12px 28px -10px rgba(217, 178, 95, 0.5);
+}
+
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 75%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  transition: left 0.65s var(--ease-lux);
+  pointer-events: none;
+}
+
+.btn-primary:hover::before {
+  left: 145%;
 }
 
 .btn-primary:hover {

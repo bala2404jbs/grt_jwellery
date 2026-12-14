@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Calendar, CheckCircle2, MapPin, MessageCircle, Video } from 'lucide-react';
 import { SHOWROOMS } from '../data/showrooms';
 import { BRAND } from '../data/brand';
+import { useTrousseau } from '../hooks/useTrousseau';
 import { Reveal, SplitHeading } from '../components/motion';
 
 const TIME_SLOTS = [
@@ -24,20 +25,34 @@ const CATEGORIES = [
 
 export default function BookAppointment() {
   const [searchParams] = useSearchParams();
+  const { items: trousseauItems } = useTrousseau();
+  const isTrousseau = searchParams.get('trousseau') === '1' && trousseauItems.length > 0;
   const initialItem = searchParams.get('item') || '';
   const initialShowroom = searchParams.get('showroom') || SHOWROOMS[0].name;
+
+  const trousseauSummary = isTrousseau
+    ? `Shortlisted Trousseau (${trousseauItems.length} pieces): ${trousseauItems
+        .map((it) => `${it.name} (${it.netWeightGrams}g${it.customNote ? `, ${it.customNote}` : ''})`)
+        .join('; ')}`
+    : '';
 
   const [mode, setMode] = useState('video'); // 'video' | 'store'
   const [showroom, setShowroom] = useState(initialShowroom);
   const [date, setDate] = useState('2026-12-20');
   const [slot, setSlot] = useState(TIME_SLOTS[1]);
   const [interest, setInterest] = useState(
-    initialItem ? `Try-On Request: ${initialItem}` : CATEGORIES[0]
+    isTrousseau
+      ? `Bridal Trousseau (${trousseauItems.length} pieces)`
+      : initialItem
+      ? `Try-On Request: ${initialItem}`
+      : CATEGORIES[0]
   );
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [notes, setNotes] = useState(initialItem ? `Shortlisted piece: ${initialItem}` : '');
+  const [notes, setNotes] = useState(
+    trousseauSummary || (initialItem ? `Shortlisted piece: ${initialItem}` : '')
+  );
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e) => {
@@ -160,6 +175,11 @@ export default function BookAppointment() {
                   value={interest}
                   onChange={(e) => setInterest(e.target.value)}
                 >
+                  {isTrousseau && (
+                    <option value={`Bridal Trousseau (${trousseauItems.length} pieces)`}>
+                      Bridal Trousseau ({trousseauItems.length} pieces)
+                    </option>
+                  )}
                   {initialItem && (
                     <option value={`Try-On Request: ${initialItem}`}>
                       Try-On Request: {initialItem}

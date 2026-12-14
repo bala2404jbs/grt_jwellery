@@ -122,4 +122,41 @@ export const BRAND = {
     { value: 100, suffix: '%', label: 'BIS HUID Hallmarked Gold' },
     { value: 0, suffix: '%', label: 'Melting Deduction on Upgrade' },
   ],
+  occasions: [
+    {
+      num: '01',
+      title: 'Muhurtham Bridal',
+      caption: 'Nakshi Harams & Kemp Suites',
+      image: '/images/hero-bridal-haram.jpg',
+      to: '/collections?collection=Temple%20Bridal',
+    },
+    {
+      num: '02',
+      title: 'Engagement Solitaires',
+      caption: 'Oriana EF-VVS Certified',
+      image: '/images/collection-diamond.jpg',
+      to: '/collections?metal=Diamond',
+    },
+    {
+      num: '03',
+      title: 'Temple & Kemp Craft',
+      caption: 'Peacock Jhumkas & Kadas',
+      image: '/images/collection-jhumkas.jpg',
+      to: '/collections?category=Jhumkas',
+    },
+    {
+      num: '04',
+      title: 'Platinum & Minimal 18K',
+      caption: 'PGI 950 Couple Bands',
+      image: '/images/collection-platinum.jpg',
+      to: '/collections?metal=Platinum',
+    },
+    {
+      num: '05',
+      title: 'Silver & Pooja Mahal',
+      caption: '925 Nakshi Deepams & Gifts',
+      image: '/images/collection-silver.jpg',
+      to: '/collections?metal=Silver',
+    },
+  ],
 };

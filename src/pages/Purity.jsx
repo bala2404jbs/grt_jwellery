@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Bar,
   BarChart,
@@ -9,7 +10,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { CheckCircle2, Microscope, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Microscope, Search, ShieldCheck } from 'lucide-react';
+import { COLLECTIONS_ITEMS } from '../data/collections';
 import { useGoldRates } from '../hooks/useGoldRates';
 import { Reveal, SplitHeading } from '../components/motion';
 
@@ -20,12 +22,33 @@ const PURITY_DATA = [
   { karat: '14K (585)', purity: 58.5, alloy: 41.5, use: 'Contemporary Daily', fill: '#7e735f' },
 ];
 
+const SAMPLE_HUIDS = ['GRT9A4K21', 'GRT7M2P88', 'ORI4D9V12', 'PT95E7R03', 'GRT5K1M90'];
+
 export default function Purity() {
+  const [searchParams] = useSearchParams();
   const { city, currentRate, formatINR } = useGoldRates();
+
   const [karat, setKarat] = useState('22K');
   const [weight, setWeight] = useState(24);
   const [makingPct, setMakingPct] = useState(12);
   const [stoneCost, setStoneCost] = useState(0);
+
+  const [huidInput, setHuidInput] = useState(() => searchParams.get('huid') || 'GRT9A4K21');
+  const [verifiedQuery, setVerifiedQuery] = useState(() => searchParams.get('huid') || 'GRT9A4K21');
+
+  useEffect(() => {
+    const paramHuid = searchParams.get('huid');
+    if (paramHuid) {
+      setHuidInput(paramHuid);
+      setVerifiedQuery(paramHuid);
+    }
+  }, [searchParams]);
+
+  const matchedHuidItem = useMemo(() => {
+    const clean = verifiedQuery.trim().toUpperCase();
+    if (!clean) return null;
+    return COLLECTIONS_ITEMS.find((it) => it.huid.toUpperCase() === clean) || null;
+  }, [verifiedQuery]);
 
   const estimator = useMemo(() => {
     const rate =
@@ -158,6 +181,135 @@ export default function Purity() {
             </div>
           </div>
         </div>
+
+        {/* Interactive BIS HUID Certificate Verifier */}
+        <section id="verify" className="card" style={{ padding: 'clamp(22px, 4vw, 36px)', marginTop: 38 }}>
+          <span className="eyebrow">Instant Registry Check</span>
+          <h2 className="display-md" style={{ marginTop: 8, marginBottom: 10 }}>
+            BIS HUID &amp; Assay Certificate Verifier
+          </h2>
+          <p style={{ color: 'var(--muted)', margin: '0 0 20px', maxWidth: '64ch', fontSize: '0.94rem' }}>
+            Enter a GRT ornament HUID code (or tap a sample code below) to inspect its hallmarking
+            registry record, net/gross weight, and craft lineage.
+          </p>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))',
+              gap: 24,
+              alignItems: 'start',
+            }}
+          >
+            <div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setVerifiedQuery(huidInput);
+                }}
+                style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}
+              >
+                <div style={{ position: 'relative', flex: '1 1 200px' }}>
+                  <Search size={16} style={{ position: 'absolute', left: 12, top: 14, color: 'var(--muted)' }} />
+                  <input
+                    type="text"
+                    className="input"
+                    value={huidInput}
+                    onChange={(e) => setHuidInput(e.target.value)}
+                    placeholder="e.g. GRT9A4K21"
+                    aria-label="Enter HUID certificate code"
+                    style={{ paddingLeft: 38, textTransform: 'uppercase' }}
+                  />
+                </div>
+                <button type="submit" className="btn btn-primary btn-sm">
+                  Verify HUID
+                </button>
+              </form>
+
+              <div style={{ marginTop: 14 }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginBottom: 8 }}>
+                  Try Sample Catalog HUIDs:
+                </div>
+                <div className="filter-pills">
+                  {SAMPLE_HUIDS.map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      className={`filter-pill ${verifiedQuery.toUpperCase() === code ? 'active' : ''}`}
+                      onClick={() => {
+                        setHuidInput(code);
+                        setVerifiedQuery(code);
+                      }}
+                    >
+                      {code}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              {matchedHuidItem ? (
+                <div
+                  className="card-glass"
+                  style={{
+                    padding: 20,
+                    borderColor: 'var(--gold)',
+                    background: 'linear-gradient(155deg, var(--surface-2) 0%, var(--emerald-soft) 100%)',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                    <span className="pill pill-emerald">
+                      <CheckCircle2 size={13} /> Verified Authentic
+                    </span>
+                    <code style={{ color: 'var(--gold)', fontWeight: 700 }}>{matchedHuidItem.huid}</code>
+                  </div>
+                  <h3 style={{ margin: '0 0 6px', fontSize: '1.14rem' }}>{matchedHuidItem.name}</h3>
+                  <div style={{ fontSize: '0.84rem', color: 'var(--muted)', marginBottom: 12 }}>
+                    {matchedHuidItem.collection} · Assay Centre: Chennai T. Nagar BIS Lab
+                  </div>
+
+                  <div className="breakup-box" style={{ marginBottom: 14 }}>
+                    <div className="breakup-row">
+                      <span>Hallmark Grade</span>
+                      <strong>{matchedHuidItem.purity}</strong>
+                    </div>
+                    <div className="breakup-row">
+                      <span>Gross / Net Weight</span>
+                      <strong>
+                        {matchedHuidItem.grossWeightGrams}g / {matchedHuidItem.netWeightGrams}g
+                      </strong>
+                    </div>
+                    <div className="breakup-row">
+                      <span>Guild Lineage</span>
+                      <strong>{matchedHuidItem.artisanNotes}</strong>
+                    </div>
+                  </div>
+
+                  <Link
+                    to={`/collections/${matchedHuidItem.slug}`}
+                    className="btn btn-secondary btn-sm"
+                  >
+                    <span>Open Full Ornament Tag</span>
+                    <ArrowUpRight size={14} />
+                  </Link>
+                </div>
+              ) : (
+                <div className="card-glass" style={{ padding: 20 }}>
+                  <div style={{ fontWeight: 600, marginBottom: 6 }}>
+                    External or Custom HUID Lookup: <code>{verifiedQuery || '—'}</code>
+                  </div>
+                  <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9rem' }}>
+                    This code is not in the featured online catalog preview. For any vintage or
+                    in-store GRT ornament, verify directly via the official{' '}
+                    <strong>BIS Care App</strong> or bring it to any GRT showroom for complimentary
+                    XRF spectrometry testing.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
 
         {/* Interactive Jewellery Price Breakup Estimator */}
         <section id="estimator" className="card" style={{ padding: 'clamp(22px, 4vw, 36px)', marginTop: 38 }}>

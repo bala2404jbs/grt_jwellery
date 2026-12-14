@@ -4,10 +4,12 @@ import { AnimatePresence, MotionConfig } from 'framer-motion';
 import Lenis from 'lenis';
 import { ThemeProvider } from './context/ThemeContext';
 import { GoldRateProvider } from './context/GoldRateContext';
+import { TrousseauProvider } from './context/TrousseauContext';
 import { Nav } from './components/Nav';
 import { Footer } from './components/Footer';
 import { Preloader } from './components/Preloader';
 import { PageCurtain } from './components/PageCurtain';
+import { TrousseauDrawer } from './components/TrousseauDrawer';
 
 const Home = lazy(() => import('./pages/Home'));
 const Collections = lazy(() => import('./pages/Collections'));
@@ -80,6 +82,7 @@ function AppShell() {
       {!preloaderDone && <Preloader onFinish={() => setPreloaderDone(true)} />}
 
       <Nav />
+      <TrousseauDrawer />
 
       <main id="main-content">
         <AnimatePresence mode="wait">
@@ -116,9 +119,11 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <ThemeProvider>
         <GoldRateProvider>
-          <BrowserRouter>
-            <AppShell />
-          </BrowserRouter>
+          <TrousseauProvider>
+            <BrowserRouter>
+              <AppShell />
+            </BrowserRouter>
+          </TrousseauProvider>
         </GoldRateProvider>
       </ThemeProvider>
     </MotionConfig>

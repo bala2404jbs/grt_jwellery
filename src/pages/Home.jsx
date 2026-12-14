@@ -22,6 +22,8 @@ import { BRAND } from '../data/brand';
 import { ENROLMENT_STEPS } from '../data/schemes';
 import { FAQ_GROUPS } from '../data/faq';
 import { useGoldRates } from '../hooks/useGoldRates';
+import { HeritageSeal, TempleArchBackdrop } from '../components/HeritageSeal';
+import { BullionMarquee } from '../components/BullionMarquee';
 import {
   Counter,
   Magnetic,
@@ -149,6 +151,7 @@ export default function Home() {
 
             {/* Interactive Pointer-Parallax Jewellery Showcase Cards */}
             <div className="hero-showcase" aria-label="Featured GRT Jewellery Showcase">
+              <TempleArchBackdrop />
               <motion.div
                 className="showcase-main"
                 style={reduced ? {} : { x: mainX, y: mainY }}
@@ -202,7 +205,58 @@ export default function Home() {
                   <div style={{ color: 'var(--gold)' }}>IGI Certified · 18K</div>
                 </div>
               </motion.div>
+
+              <HeritageSeal />
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* LIVE BULLION & TRUST MARQUEE */}
+      <BullionMarquee />
+
+      {/* CURATED BY OCCASION MOODBOARD STRIP */}
+      <section className="section-tight" aria-label="Curated Jewellery by Occasion">
+        <div className="container">
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'flex-end',
+              gap: 14,
+              marginBottom: 24,
+            }}
+          >
+            <div>
+              <span className="eyebrow">Curated By Occasion</span>
+              <SplitHeading
+                as="h2"
+                text="From *Muhurtham* Morning to *Everyday* Grace"
+                className="display-md"
+              />
+            </div>
+            <Link to="/collections" style={{ color: 'var(--gold)', fontWeight: 600, fontSize: '0.9rem' }}>
+              View Complete Catalog →
+            </Link>
+          </div>
+
+          <div className="occasions-grid">
+            {BRAND.occasions.map((occ) => (
+              <Link key={occ.num} to={occ.to} className="occasion-card">
+                <img src={occ.image} alt={occ.title} loading="lazy" />
+                <div className="occasion-scrim">
+                  <div className="occasion-num">{occ.num}</div>
+                  <div style={{ fontWeight: 600, fontSize: '1.05rem', marginTop: 6 }}>
+                    {occ.title}
+                  </div>
+                  <div style={{ fontSize: '0.8rem', color: '#cfc6b6', marginTop: 2 }}>
+                    {occ.caption}
+                  </div>
+                  <div className="occasion-bar" />
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

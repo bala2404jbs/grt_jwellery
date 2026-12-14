@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import {
   ArrowUpRight,
   ChevronDown,
+  Gem,
   MapPin,
   Menu,
   MessageCircle,
@@ -15,6 +16,7 @@ import {
 import { BRAND } from '../data/brand';
 import { useTheme } from '../hooks/useTheme';
 import { useGoldRates } from '../hooks/useGoldRates';
+import { useTrousseau } from '../hooks/useTrousseau';
 import { BrandEmblem } from './BrandEmblem';
 import './Nav.css';
 
@@ -31,6 +33,8 @@ const MOBILE_ROUTES = [
 export function Nav() {
   const { theme, toggleTheme } = useTheme();
   const { city, setCity, cities, currentRate, updatedAt, formatINR } = useGoldRates();
+  const { count: trousseauCount, openDrawer: openTrousseau } = useTrousseau();
+  const reduced = useReducedMotion();
   const location = useLocation();
 
   const [hidden, setHidden] = useState(false);
@@ -43,7 +47,8 @@ export function Nav() {
   const lastScrollY = useRef(0);
   const navRef = useRef(null);
   const closeTimerRef = useRef(null);
-  const { scrollY } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
 
   const clearCloseTimer = () => {
     if (closeTimerRef.current) {
@@ -118,6 +123,8 @@ export function Nav() {
 
   return (
     <>
+      {!reduced && <motion.div className="scroll-hairline" style={{ scaleX }} aria-hidden="true" />}
+
       <motion.header
         ref={navRef}
         className="site-header"
@@ -164,6 +171,13 @@ export function Nav() {
                     }
                   }}
                 >
+                  {isOpen && (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      className="nav-active-bg"
+                      transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                    />
+                  )}
                   <span>{pillar.title}</span>
                   <ChevronDown
                     size={15}
@@ -178,15 +192,37 @@ export function Nav() {
 
             <NavLink
               to="/showrooms"
-              className={({ isActive }) => `nav-trigger ${isActive ? 'active' : ''}`}
+              className={({ isActive }) => `nav-trigger ${isActive && !activePillar ? 'active' : ''}`}
             >
-              Showrooms
+              {({ isActive }) => (
+                <>
+                  {isActive && !activePillar && (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      className="nav-active-bg"
+                      transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                    />
+                  )}
+                  <span>Showrooms</span>
+                </>
+              )}
             </NavLink>
             <NavLink
               to="/purity"
-              className={({ isActive }) => `nav-trigger ${isActive ? 'active' : ''}`}
+              className={({ isActive }) => `nav-trigger ${isActive && !activePillar ? 'active' : ''}`}
             >
-              HUID Purity
+              {({ isActive }) => (
+                <>
+                  {isActive && !activePillar && (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      className="nav-active-bg"
+                      transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                    />
+                  )}
+                  <span>HUID Purity</span>
+                </>
+              )}
             </NavLink>
           </div>
 
@@ -287,6 +323,17 @@ export function Nav() {
                 )}
               </AnimatePresence>
             </div>
+
+            <button
+              type="button"
+              className="icon-btn trousseau-trigger"
+              onClick={openTrousseau}
+              aria-label={`Open Bridal Trousseau Tray (${trousseauCount} items)`}
+              title="Bridal Trousseau Shortlist"
+            >
+              <Gem size={17} color={trousseauCount > 0 ? 'var(--gold)' : 'currentColor'} />
+              {trousseauCount > 0 && <span className="trousseau-badge">{trousseauCount}</span>}
+            </button>
 
             <button
               type="button"
@@ -432,14 +479,18 @@ export function Nav() {
                 <MapPin size={18} color="var(--gold)" />
               </div>
               <div style={{ display: 'flex', gap: 10 }}>
-                <Link
-                  to="/book-appointment"
+                <button
+                  type="button"
                   className="btn btn-primary"
                   style={{ flex: 1 }}
-                  onClick={() => setDrawerOpen(false)}
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    openTrousseau();
+                  }}
                 >
-                  Book Video Call
-                </Link>
+                  <Gem size={16} />
+                  <span>Trousseau ({trousseauCount})</span>
+                </button>
                 <button
                   type="button"
                   className="btn btn-secondary"

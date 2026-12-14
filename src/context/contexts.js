@@ -8,6 +8,8 @@ export const ThemeContext = createContext({
 
 export const GoldRateContext = createContext(null);
 
+export const TrousseauContext = createContext(null);
+
 export function formatINR(value) {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',

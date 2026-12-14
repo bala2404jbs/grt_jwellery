@@ -1,3 +1,37 @@
+.scroll-hairline {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 150;
+  background: var(--gold-grad);
+  transform-origin: 0% 50%;
+  pointer-events: none;
+  box-shadow: 0 0 12px rgba(217, 178, 95, 0.55);
+}
+
+.trousseau-trigger {
+  position: relative;
+}
+
+.trousseau-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--gold-grad);
+  color: #141008;
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--bg);
+}
+
 .site-header {
   position: fixed;
   top: 0;
@@ -60,6 +94,7 @@
 }
 
 .nav-trigger {
+  position: relative;
   background: transparent;
   border: 1px solid transparent;
   padding: 8px 14px;
@@ -70,14 +105,21 @@
   align-items: center;
   gap: 6px;
   color: var(--ink);
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition: color 0.2s ease;
+}
+
+.nav-active-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-pill);
+  background: rgba(217, 178, 95, 0.13);
+  border: 1px solid var(--line-strong);
+  z-index: -1;
 }
 
 .nav-trigger:hover,
 .nav-trigger[aria-expanded='true'],
 .nav-trigger.active {
-  background: rgba(217, 178, 95, 0.1);
-  border-color: var(--line);
   color: var(--gold-bright);
 }
 
@@ -284,7 +326,41 @@
 }
 
 @media (max-width: 600px) {
-  .site-header {
+  .scroll-hairline {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 150;
+  background: var(--gold-grad);
+  transform-origin: 0% 50%;
+  pointer-events: none;
+  box-shadow: 0 0 12px rgba(217, 178, 95, 0.55);
+}
+
+.trousseau-trigger {
+  position: relative;
+}
+
+.trousseau-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--gold-grad);
+  color: #141008;
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--bg);
+}
+
+.site-header {
     padding: 8px 12px;
   }
 
