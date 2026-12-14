@@ -50,6 +50,22 @@ export const GOLD_RATES = {
       silver: 104,
       delta22: '+₹35',
     },
+    Puducherry: {
+      state: 'Puducherry',
+      k24: 8140,
+      k22: 7462,
+      k18: 6105,
+      silver: 104,
+      delta22: '+₹35',
+    },
+    Vijayawada: {
+      state: 'Andhra Pradesh',
+      k24: 8150,
+      k22: 7470,
+      k18: 6112,
+      silver: 105,
+      delta22: '+₹30',
+    },
     Mumbai: {
       state: 'Maharashtra',
       k24: 8130,

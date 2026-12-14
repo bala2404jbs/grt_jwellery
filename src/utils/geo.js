@@ -1,9 +1,11 @@
 export const CITY_COORDS = {
-  Chennai: { lat: 13.0475, lng: 80.2408 },
-  Coimbatore: { lat: 11.0168, lng: 76.9558 },
-  Madurai: { lat: 9.9252, lng: 78.1198 },
-  Bengaluru: { lat: 12.9716, lng: 77.5946 },
-  Hyderabad: { lat: 17.385, lng: 78.4867 },
+  Chennai: { lat: 13.0441, lng: 80.2327 },
+  Coimbatore: { lat: 11.0169, lng: 76.9622 },
+  Madurai: { lat: 9.9174, lng: 78.116 },
+  Bengaluru: { lat: 12.9264, lng: 77.5857 },
+  Hyderabad: { lat: 17.4296, lng: 78.4555 },
+  Puducherry: { lat: 11.9375, lng: 79.8218 },
+  Vijayawada: { lat: 16.5002, lng: 80.6479 },
   Kochi: { lat: 9.9312, lng: 76.2673 },
   Mumbai: { lat: 19.076, lng: 72.8777 },
 };

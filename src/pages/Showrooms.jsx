@@ -229,7 +229,10 @@ export default function Showrooms() {
                   <span>Book Visit / Video Slot</span>
                 </Link>
                 <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${activeShowroom.lat},${activeShowroom.lng}`}
+                  href={
+                    activeShowroom.googleMapsUrl ||
+                    `https://www.google.com/maps/search/?api=1&query=${activeShowroom.lat},${activeShowroom.lng}`
+                  }
                   target="_blank"
                   rel="noreferrer"
                   className="btn btn-secondary btn-sm"
@@ -302,7 +305,10 @@ export default function Showrooms() {
                     Highlight on Map
                   </button>
                   <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`}
+                    href={
+                      s.googleMapsUrl ||
+                      `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`
+                    }
                     target="_blank"
                     rel="noreferrer"
                     style={{ fontSize: '0.84rem', color: 'var(--gold)', display: 'inline-flex', alignItems: 'center', gap: 4 }}
