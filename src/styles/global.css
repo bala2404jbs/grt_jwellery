@@ -370,6 +370,15 @@ input[type='range'].gold-range::-moz-range-thumb {
   cursor: pointer;
 }
 
+@keyframes spin-seal {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Recharts tooltip styling */
 .chart-tooltip {
   background: var(--bg-elevated);

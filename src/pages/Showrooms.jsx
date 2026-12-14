@@ -1,10 +1,15 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Clock, ExternalLink, MapPin, Phone, Sparkles, Video } from 'lucide-react';
+import { Clock, ExternalLink, LocateFixed, MapPin, Phone, Sparkles, Video } from 'lucide-react';
 import { SHOWROOMS } from '../data/showrooms';
+import { useGoldRates } from '../hooks/useGoldRates';
+import { haversineKm } from '../utils/geo';
+import { ShowroomMap } from '../components/ShowroomMap';
 import { Reveal, SplitHeading } from '../components/motion';
 
 export default function Showrooms() {
+  const { userCoords, geoLabel, geoError, isDetectingCity, detectNearestCity } = useGoldRates();
+
   const states = useMemo(
     () => ['All', ...Array.from(new Set(SHOWROOMS.map((s) => s.state)))],
     []
@@ -22,15 +27,29 @@ export default function Showrooms() {
   }, [selectedState]);
 
   const filtered = useMemo(() => {
-    return SHOWROOMS.filter((s) => {
+    const list = SHOWROOMS.filter((s) => {
       if (selectedState !== 'All' && s.state !== selectedState) return false;
       if (selectedCity !== 'All' && s.city !== selectedCity) return false;
       return true;
-    });
-  }, [selectedState, selectedCity]);
+    }).map((s) => ({
+      ...s,
+      distanceKm: userCoords ? Math.round(haversineKm(userCoords.lat, userCoords.lng, s.lat, s.lng)) : null,
+    }));
+
+    if (userCoords) {
+      return [...list].sort((a, b) => (a.distanceKm ?? 9999) - (b.distanceKm ?? 9999));
+    }
+    return list;
+  }, [selectedState, selectedCity, userCoords]);
 
   const activeShowroom =
-    SHOWROOMS.find((s) => s.id === activeId) || filtered[0] || SHOWROOMS[0];
+    filtered.find((s) => s.id === activeId) || filtered[0] || SHOWROOMS[0];
+
+  const handleFindNearest = () => {
+    setSelectedState('All');
+    setSelectedCity('All');
+    detectNearestCity();
+  };
 
   return (
     <div className="page-hero" style={{ paddingBottom: 88 }}>
@@ -44,18 +63,18 @@ export default function Showrooms() {
           />
           <p className="lead" style={{ marginTop: 10 }}>
             Anchored by our iconic 6-floor Usman Road T. Nagar flagship in Chennai, explore bridal
-            studios, XRF purity desks, and Silver Mahals across India.
+            studios, XRF purity desks, and Silver Mahals on our interactive map.
           </p>
         </Reveal>
 
-        {/* Filters */}
+        {/* Filters + Geolocation */}
         <div
           className="card"
           style={{
             padding: 20,
             marginTop: 28,
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))',
             gap: 16,
             alignItems: 'end',
           }}
@@ -99,10 +118,17 @@ export default function Showrooms() {
             </select>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.88rem', color: 'var(--muted)' }}>
-              <strong>{filtered.length}</strong> showrooms displayed
-            </span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' }}>
+            <button
+              type="button"
+              className="btn btn-emerald btn-sm"
+              onClick={handleFindNearest}
+              disabled={isDetectingCity}
+            >
+              <LocateFixed size={15} />
+              <span>{isDetectingCity ? 'Locating...' : 'Nearest Showroom'}</span>
+            </button>
+
             {(selectedState !== 'All' || selectedCity !== 'All') && (
               <button
                 type="button"
@@ -112,13 +138,19 @@ export default function Showrooms() {
                   setSelectedCity('All');
                 }}
               >
-                Show All
+                Show All ({SHOWROOMS.length})
               </button>
             )}
           </div>
         </div>
 
-        {/* Dynamic Map Preview + Highlight Card */}
+        {(geoLabel || geoError) && (
+          <div style={{ marginTop: 12, fontSize: '0.86rem', color: geoError ? '#e07a7a' : 'var(--gold)' }}>
+            {geoError || `Location detected: ${geoLabel} — sorted by distance`}
+          </div>
+        )}
+
+        {/* Interactive Leaflet Map + Spotlight Card */}
         <div
           style={{
             display: 'grid',
@@ -127,69 +159,20 @@ export default function Showrooms() {
             marginTop: 26,
           }}
         >
-          <div className="card" style={{ padding: 22 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-              <span className="eyebrow">Interactive Network Map</span>
-              <span style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>Click a pin to inspect</span>
+          <div className="card" style={{ padding: 18 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <span className="eyebrow">Live OpenStreetMap Locator</span>
+              <span style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>
+                Click any marker to focus
+              </span>
             </div>
 
-            <div
-              style={{
-                position: 'relative',
-                borderRadius: 'var(--radius-md)',
-                background:
-                  'radial-gradient(circle at 55% 70%, rgba(217,178,95,0.14), rgba(25,84,62,0.12) 55%, var(--bg-elevated) 100%)',
-                border: '1px solid var(--line)',
-                height: 310,
-                overflow: 'hidden',
-              }}
-            >
-              <svg viewBox="0 0 100 100" style={{ width: '100%', height: '100%' }} aria-label="Showrooms location map">
-                {/* Stylized Peninsular India coastline silhouette */}
-                <path
-                  d="M22 25 L48 16 L76 26 L70 50 L66 78 L51 94 L39 85 L28 58 Z"
-                  fill="rgba(217,178,95,0.06)"
-                  stroke="rgba(217,178,95,0.3)"
-                  strokeWidth="0.6"
-                />
-                {filtered.map((s) => {
-                  const isSel = s.id === activeShowroom.id;
-                  return (
-                    <g
-                      key={s.id}
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => setActiveId(s.id)}
-                    >
-                      {isSel && (
-                        <circle
-                          cx={s.coords.x}
-                          cy={s.coords.y}
-                          r={4.8}
-                          fill="rgba(217, 178, 95, 0.25)"
-                        />
-                      )}
-                      <circle
-                        cx={s.coords.x}
-                        cy={s.coords.y}
-                        r={isSel ? 2.4 : 1.8}
-                        fill={isSel ? '#f6dc9b' : '#2e8b66'}
-                        stroke="#0b0a08"
-                        strokeWidth="0.6"
-                      />
-                      <text
-                        x={s.coords.x + 3}
-                        y={s.coords.y + 1}
-                        fill={isSel ? '#f6dc9b' : '#b5aa96'}
-                        fontSize="3.2"
-                        fontWeight={isSel ? '700' : '500'}
-                      >
-                        {s.city}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
-            </div>
+            <ShowroomMap
+              showrooms={filtered}
+              activeId={activeShowroom?.id}
+              onSelect={setActiveId}
+              userCoords={userCoords}
+            />
           </div>
 
           {/* Active Showroom Spotlight */}
@@ -203,6 +186,11 @@ export default function Showrooms() {
               {activeShowroom.isFlagship && (
                 <span className="pill pill-gold" style={{ position: 'absolute', top: 14, left: 14 }}>
                   <Sparkles size={13} /> Flagship Studio
+                </span>
+              )}
+              {activeShowroom.distanceKm !== null && activeShowroom.distanceKm !== undefined && (
+                <span className="pill pill-emerald" style={{ position: 'absolute', bottom: 12, right: 12 }}>
+                  ~{activeShowroom.distanceKm} km away
                 </span>
               )}
             </div>
@@ -241,7 +229,7 @@ export default function Showrooms() {
                   <span>Book Visit / Video Slot</span>
                 </Link>
                 <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(activeShowroom.mapQuery)}`}
+                  href={`https://www.google.com/maps/search/?api=1&query=${activeShowroom.lat},${activeShowroom.lng}`}
                   target="_blank"
                   rel="noreferrer"
                   className="btn btn-secondary btn-sm"
@@ -279,11 +267,18 @@ export default function Showrooms() {
                 }}
               >
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                     <span style={{ fontSize: '0.76rem', color: 'var(--gold)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
                       {s.city}, {s.state}
                     </span>
-                    {s.isFlagship && <span className="pill pill-gold">Flagship</span>}
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      {s.distanceKm !== null && (
+                        <span className="pill pill-emerald" style={{ fontSize: '0.7rem' }}>
+                          {s.distanceKm} km
+                        </span>
+                      )}
+                      {s.isFlagship && <span className="pill pill-gold">Flagship</span>}
+                    </div>
                   </div>
                   <h3 style={{ margin: '8px 0 8px', fontSize: '1.12rem' }}>{s.name}</h3>
                   <p style={{ margin: '0 0 12px', color: 'var(--muted)', fontSize: '0.88rem' }}>
@@ -307,7 +302,7 @@ export default function Showrooms() {
                     Highlight on Map
                   </button>
                   <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.mapQuery)}`}
+                    href={`https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`}
                     target="_blank"
                     rel="noreferrer"
                     style={{ fontSize: '0.84rem', color: 'var(--gold)', display: 'inline-flex', alignItems: 'center', gap: 4 }}

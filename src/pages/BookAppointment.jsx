@@ -4,6 +4,7 @@ import { Calendar, CheckCircle2, MapPin, MessageCircle, Video } from 'lucide-rea
 import { SHOWROOMS } from '../data/showrooms';
 import { BRAND } from '../data/brand';
 import { useTrousseau } from '../hooks/useTrousseau';
+import { dispatchConciergeForm } from '../utils/dispatchEmail';
 import { Reveal, SplitHeading } from '../components/motion';
 
 const TIME_SLOTS = [
@@ -54,19 +55,32 @@ export default function BookAppointment() {
     trousseauSummary || (initialItem ? `Shortlisted piece: ${initialItem}` : '')
   );
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [dispatchInfo, setDispatchInfo] = useState(null);
 
-  const handleSubmit = (e) => {
+  const plainSummary = `Booking Type: ${
+    mode === 'video' ? 'Live Video Shopping Call' : 'In-Store Bridal Appointment'
+  }\nShowroom: ${showroom}\nDate & Slot: ${date} (${slot})\nInterest: ${interest}\nName: ${
+    name || 'Guest'
+  }\nPhone: ${phone || '-'}\nNotes: ${notes || 'None'}`;
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
+    const res = await dispatchConciergeForm({
+      formType: 'appointment',
+      name,
+      email,
+      phone,
+      subject: `GRT Appointment: ${name || 'Guest'} (${date})`,
+      summary: plainSummary,
+    });
+    setDispatchInfo(res);
+    setSubmitting(false);
     setSubmitted(true);
   };
 
-  const whatsappSummary = encodeURIComponent(
-    `Namaskaram GRT Concierge!\nBooking Type: ${
-      mode === 'video' ? 'Live Video Shopping Call' : 'In-Store Bridal Appointment'
-    }\nShowroom: ${showroom}\nDate & Slot: ${date} (${slot})\nInterest: ${interest}\nName: ${
-      name || 'Guest'
-    }\nPhone: ${phone || '-'}\nNotes: ${notes || 'None'}`
-  );
+  const whatsappSummary = encodeURIComponent(`Namaskaram GRT Concierge!\n${plainSummary}`);
 
   return (
     <div className="page-hero" style={{ paddingBottom: 88 }}>
@@ -253,9 +267,9 @@ export default function BookAppointment() {
                 />
               </div>
 
-              <button type="submit" className="btn btn-primary">
+              <button type="submit" className="btn btn-primary" disabled={submitting}>
                 <Calendar size={16} />
-                <span>Confirm Appointment Summary</span>
+                <span>{submitting ? 'Submitting Request...' : 'Confirm Appointment Summary'}</span>
               </button>
             </div>
           </form>
@@ -274,7 +288,9 @@ export default function BookAppointment() {
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center', color: '#45d490' }}>
                   <CheckCircle2 size={24} />
                   <span style={{ fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', fontSize: '0.82rem' }}>
-                    Reservation Request Prepared
+                    {dispatchInfo?.dispatched
+                      ? `Confirmation Sent (${dispatchInfo.provider})`
+                      : 'Reservation Request Prepared'}
                   </span>
                 </div>
                 <h2 className="display-md" style={{ marginTop: 12, marginBottom: 14 }}>

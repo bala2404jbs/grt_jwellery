@@ -1,19 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from 'framer-motion';
+import { Area, AreaChart, ResponsiveContainer, Tooltip } from 'recharts';
 import {
   ArrowUpRight,
   ChevronDown,
   Gem,
+  LocateFixed,
   MapPin,
   Menu,
   MessageCircle,
   Moon,
+  RefreshCw,
   Sun,
+  TrendingUp,
   Video,
   X,
 } from 'lucide-react';
 import { BRAND } from '../data/brand';
+import { GRAMS_PER_PAVAN, getSevenDayTrend } from '../data/rates';
 import { useTheme } from '../hooks/useTheme';
 import { useGoldRates } from '../hooks/useGoldRates';
 import { useTrousseau } from '../hooks/useTrousseau';
@@ -32,7 +37,21 @@ const MOBILE_ROUTES = [
 
 export function Nav() {
   const { theme, toggleTheme } = useTheme();
-  const { city, setCity, cities, currentRate, updatedAt, formatINR } = useGoldRates();
+  const {
+    city,
+    setCity,
+    cities,
+    currentRate,
+    updatedAt,
+    source,
+    isLiveFeed,
+    isRefreshing,
+    refreshRates,
+    isDetectingCity,
+    detectNearestCity,
+    geoLabel,
+    formatINR,
+  } = useGoldRates();
   const { count: trousseauCount, openDrawer: openTrousseau } = useTrousseau();
   const reduced = useReducedMotion();
   const location = useLocation();
@@ -258,18 +277,68 @@ export function Nav() {
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
-                        marginBottom: 12,
+                        marginBottom: 10,
+                        gap: 8,
                       }}
                     >
-                      <span className="eyebrow">Daily Board Rate</span>
-                      <span style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
-                        {updatedAt}
-                      </span>
+                      <span className="eyebrow">{isLiveFeed ? 'Live Spot Sync' : 'Board Rate'}</span>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                        <span style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
+                          {updatedAt}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={refreshRates}
+                          disabled={isRefreshing}
+                          aria-label="Refresh live gold rate"
+                          title={`Source: ${source}`}
+                          style={{
+                            background: 'transparent',
+                            border: 'none',
+                            padding: 2,
+                            color: 'var(--gold)',
+                            display: 'grid',
+                            placeItems: 'center',
+                          }}
+                        >
+                          <RefreshCw
+                            size={13}
+                            style={{
+                              animation: isRefreshing ? 'spin-seal 1s linear infinite' : 'none',
+                            }}
+                          />
+                        </button>
+                      </div>
                     </div>
 
-                    <label className="field-label" htmlFor="nav-city-select">
-                      Select City
-                    </label>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                      <label className="field-label" htmlFor="nav-city-select" style={{ margin: 0 }}>
+                        Select City
+                      </label>
+                      <button
+                        type="button"
+                        onClick={detectNearestCity}
+                        disabled={isDetectingCity}
+                        style={{
+                          background: 'transparent',
+                          border: 'none',
+                          padding: 0,
+                          fontSize: '0.74rem',
+                          color: 'var(--gold)',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
+                        }}
+                      >
+                        <LocateFixed size={12} />
+                        <span>{isDetectingCity ? 'Locating...' : 'Detect City'}</span>
+                      </button>
+                    </div>
+                    {geoLabel && (
+                      <div style={{ fontSize: '0.72rem', color: '#45d490', marginBottom: 6 }}>
+                        {geoLabel}
+                      </div>
+                    )}
                     <select
                       id="nav-city-select"
                       className="select"
@@ -300,6 +369,65 @@ export function Nav() {
                       <div className="pill" style={{ justifyContent: 'space-between' }}>
                         <span>Silver 1g</span>
                         <strong>{formatINR(currentRate.silver)}</strong>
+                      </div>
+                    </div>
+
+                    <div
+                      className="pill pill-emerald"
+                      style={{
+                        width: '100%',
+                        justifyContent: 'space-between',
+                        marginTop: 8,
+                        padding: '7px 12px',
+                      }}
+                    >
+                      <span>1 Sovereign / Pavan ({GRAMS_PER_PAVAN}g 22K)</span>
+                      <strong>{formatINR(currentRate.k22 * GRAMS_PER_PAVAN)}</strong>
+                    </div>
+
+                    <div
+                      style={{
+                        marginTop: 10,
+                        padding: '8px 10px',
+                        borderRadius: 'var(--radius-sm)',
+                        background: 'var(--surface)',
+                        border: '1px solid var(--line)',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: 'var(--muted)', marginBottom: 4 }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          <TrendingUp size={12} color="var(--gold)" /> 7-Day 22K Trend
+                        </span>
+                        <strong style={{ color: '#45d490' }}>+₹115 / 7d</strong>
+                      </div>
+                      <div style={{ height: 52, width: '100%' }}>
+                        <ResponsiveContainer width="100%" height="100%">
+                          <AreaChart data={getSevenDayTrend(currentRate)}>
+                            <defs>
+                              <linearGradient id="navSparkGold" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="5%" stopColor="#d9b25f" stopOpacity={0.5} />
+                                <stop offset="95%" stopColor="#d9b25f" stopOpacity={0.0} />
+                              </linearGradient>
+                            </defs>
+                            <Tooltip
+                              contentStyle={{
+                                background: 'var(--bg-elevated)',
+                                border: '1px solid var(--line-strong)',
+                                borderRadius: 8,
+                                fontSize: '0.72rem',
+                                padding: '4px 8px',
+                              }}
+                              formatter={(val) => [formatINR(val), '22K/g']}
+                            />
+                            <Area
+                              type="monotone"
+                              dataKey="k22"
+                              stroke="#f6dc9b"
+                              strokeWidth={2}
+                              fill="url(#navSparkGold)"
+                            />
+                          </AreaChart>
+                        </ResponsiveContainer>
                       </div>
                     </div>
 

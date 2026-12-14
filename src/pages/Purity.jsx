@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -10,8 +12,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { ArrowUpRight, CheckCircle2, Microscope, Search, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Microscope, Search, ShieldCheck, TrendingUp } from 'lucide-react';
 import { COLLECTIONS_ITEMS } from '../data/collections';
+import { GRAMS_PER_PAVAN, getSevenDayTrend } from '../data/rates';
 import { useGoldRates } from '../hooks/useGoldRates';
 import { Reveal, SplitHeading } from '../components/motion';
 
@@ -32,6 +35,9 @@ export default function Purity() {
   const [weight, setWeight] = useState(24);
   const [makingPct, setMakingPct] = useState(12);
   const [stoneCost, setStoneCost] = useState(0);
+  const [pavans, setPavans] = useState(3);
+
+  const sevenDayData = useMemo(() => getSevenDayTrend(currentRate), [currentRate]);
 
   const [huidInput, setHuidInput] = useState(() => searchParams.get('huid') || 'GRT9A4K21');
   const [verifiedQuery, setVerifiedQuery] = useState(() => searchParams.get('huid') || 'GRT9A4K21');
@@ -307,6 +313,131 @@ export default function Purity() {
                   </p>
                 </div>
               )}
+            </div>
+          </div>
+        </section>
+
+        {/* 7-Day Gold Rate Trend & Sovereign (Pavan = 8g) Converter */}
+        <section id="trend-pavan" className="card" style={{ padding: 'clamp(22px, 4vw, 36px)', marginTop: 38 }}>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
+              gap: 28,
+              alignItems: 'center',
+            }}
+          >
+            <div>
+              <span className="eyebrow">{city} Bullion Desk · 7-Day Trend</span>
+              <h2 className="display-md" style={{ marginTop: 8, marginBottom: 8 }}>
+                22K Rate Trend &amp; Sovereign (Pavan) Converter
+              </h2>
+              <p style={{ color: 'var(--muted)', margin: '0 0 18px', fontSize: '0.92rem' }}>
+                Convert South Indian Sovereigns (<strong>1 Pavan = {GRAMS_PER_PAVAN}g</strong>) into
+                grams and live bullion values before locking a rate or planning bridal budgets.
+              </p>
+
+              <div className="split-2" style={{ marginBottom: 14 }}>
+                <div>
+                  <label className="field-label" htmlFor="pavan-input">
+                    Sovereigns (Pavan)
+                  </label>
+                  <input
+                    id="pavan-input"
+                    type="number"
+                    min={0.5}
+                    max={100}
+                    step={0.5}
+                    className="input"
+                    value={pavans}
+                    onChange={(e) => {
+                      const next = Math.max(0.5, Number(e.target.value) || 0.5);
+                      setPavans(next);
+                      setWeight(Number((next * GRAMS_PER_PAVAN).toFixed(1)));
+                    }}
+                  />
+                </div>
+                <div>
+                  <label className="field-label" htmlFor="pavan-grams">
+                    Equivalent Grams
+                  </label>
+                  <input
+                    id="pavan-grams"
+                    type="number"
+                    min={1}
+                    max={800}
+                    step={1}
+                    className="input"
+                    value={Number((pavans * GRAMS_PER_PAVAN).toFixed(1))}
+                    onChange={(e) => {
+                      const g = Math.max(1, Number(e.target.value) || 1);
+                      setPavans(Number((g / GRAMS_PER_PAVAN).toFixed(2)));
+                      setWeight(g);
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="breakup-box">
+                <div className="breakup-row">
+                  <span>{pavans} Pavan ({(pavans * GRAMS_PER_PAVAN).toFixed(1)}g) · 22K (916)</span>
+                  <strong style={{ color: 'var(--gold)' }}>
+                    {formatINR(pavans * GRAMS_PER_PAVAN * currentRate.k22)}
+                  </strong>
+                </div>
+                <div className="breakup-row">
+                  <span>{pavans} Pavan · 24K (999) Bullion</span>
+                  <strong>{formatINR(pavans * GRAMS_PER_PAVAN * currentRate.k24)}</strong>
+                </div>
+                <div className="breakup-row">
+                  <span>{pavans} Pavan · 18K (750)</span>
+                  <strong>{formatINR(pavans * GRAMS_PER_PAVAN * currentRate.k18)}</strong>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                <span style={{ fontSize: '0.84rem', color: 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <TrendingUp size={15} color="var(--gold)" /> {city} 22K Movement (Last 7 Days)
+                </span>
+                <span className="pill pill-emerald">+₹115 / g (+1.57%)</span>
+              </div>
+              <div style={{ height: 240, width: '100%' }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={sevenDayData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="purityTrendGold" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#d9b25f" stopOpacity={0.5} />
+                        <stop offset="95%" stopColor="#d9b25f" stopOpacity={0.02} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(217,178,95,0.12)" />
+                    <XAxis dataKey="day" stroke="var(--muted)" fontSize={12} />
+                    <YAxis
+                      domain={['dataMin - 40', 'dataMax + 30']}
+                      stroke="var(--muted)"
+                      fontSize={12}
+                      tickFormatter={(v) => `₹${v}`}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        background: 'var(--bg-elevated)',
+                        border: '1px solid var(--line-strong)',
+                        borderRadius: 10,
+                      }}
+                      formatter={(val) => [formatINR(val), '22K / g']}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="k22"
+                      stroke="#f6dc9b"
+                      strokeWidth={2.5}
+                      fill="url(#purityTrendGold)"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
             </div>
           </div>
         </section>

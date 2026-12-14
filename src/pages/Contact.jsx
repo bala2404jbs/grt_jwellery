@@ -2,13 +2,32 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, MapPin, MessageCircle, Phone, Send, Video } from 'lucide-react';
 import { BRAND } from '../data/brand';
+import { dispatchConciergeForm } from '../utils/dispatchEmail';
 import { Reveal, SplitHeading } from '../components/motion';
 
 export default function Contact() {
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [dispatchInfo, setDispatchInfo] = useState(null);
   const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [topic, setTopic] = useState('Bridal Custom Order');
   const [message, setMessage] = useState('');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSending(true);
+    const res = await dispatchConciergeForm({
+      formType: 'contact',
+      name,
+      email,
+      subject: `GRT Enquiry (${topic}) — ${name || 'Guest'}`,
+      summary: `Topic: ${topic}\nMessage: ${message}`,
+    });
+    setDispatchInfo(res);
+    setSending(false);
+    setSent(true);
+  };
 
   return (
     <div className="page-hero" style={{ paddingBottom: 88 }}>
@@ -57,10 +76,7 @@ export default function Contact() {
           </div>
 
           <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setSent(true);
-            }}
+            onSubmit={handleSubmit}
             className="card"
             style={{ padding: 28, display: 'grid', gap: 16 }}
           >
@@ -68,18 +84,33 @@ export default function Contact() {
               Send a Concierge Note
             </h2>
 
-            <div>
-              <label className="field-label" htmlFor="ct-name">
-                Your Name
-              </label>
-              <input
-                id="ct-name"
-                className="input"
-                required
-                placeholder="Karthik Subramanian"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
+            <div className="split-2">
+              <div>
+                <label className="field-label" htmlFor="ct-name">
+                  Your Name
+                </label>
+                <input
+                  id="ct-name"
+                  className="input"
+                  required
+                  placeholder="Karthik Subramanian"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="field-label" htmlFor="ct-email">
+                  Email (Optional)
+                </label>
+                <input
+                  id="ct-email"
+                  type="email"
+                  className="input"
+                  placeholder="karthik@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
             </div>
 
             <div>
@@ -114,14 +145,18 @@ export default function Contact() {
               />
             </div>
 
-            <button type="submit" className="btn btn-primary">
+            <button type="submit" className="btn btn-primary" disabled={sending}>
               <Send size={16} />
-              <span>Prepare Concierge Message</span>
+              <span>{sending ? 'Sending...' : 'Send Concierge Message'}</span>
             </button>
 
             {sent && (
-              <div className="pill pill-emerald" style={{ justifyContent: 'space-between', padding: '12px 14px' }}>
-                <span>Message ready for {name || 'you'}.</span>
+              <div className="pill pill-emerald" style={{ justifyContent: 'space-between', flexWrap: 'wrap', padding: '12px 14px' }}>
+                <span>
+                  {dispatchInfo?.dispatched
+                    ? `Dispatched via ${dispatchInfo.provider} for ${name || 'you'}.`
+                    : `Message ready for ${name || 'you'}.`}
+                </span>
                 <a
                   href={`https://wa.me/${BRAND.whatsappNumber}?text=${encodeURIComponent(
                     `Namaskaram GRT! Name: ${name}\nTopic: ${topic}\nMessage: ${message}`

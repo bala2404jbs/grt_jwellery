@@ -68,3 +68,23 @@ export const KARAT_PURITY_MAP = {
   '18K': { code: '750', factor: 0.75, label: '18K Diamond & Rose (75.0%)' },
   '14K': { code: '585', factor: 0.585, label: '14K Everyday Wear (58.5%)' },
 };
+
+export const GRAMS_PER_PAVAN = 8;
+
+const TREND_OFFSETS_22K = [
+  { day: '6d ago', offset: -115 },
+  { day: '5d ago', offset: -80 },
+  { day: '4d ago', offset: -95 },
+  { day: '3d ago', offset: -50 },
+  { day: '2d ago', offset: -20 },
+  { day: 'Yest', offset: -35 },
+  { day: 'Today', offset: 0 },
+];
+
+export function getSevenDayTrend(cityRate) {
+  return TREND_OFFSETS_22K.map((pt) => ({
+    day: pt.day,
+    k22: cityRate.k22 + pt.offset,
+    k24: cityRate.k24 + Math.round(pt.offset * 1.09),
+  }));
+}
