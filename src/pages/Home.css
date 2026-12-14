@@ -342,13 +342,33 @@
 }
 
 @media (max-width: 600px) {
-  .hero-stats,
-  .steps-grid {
+  .hero-section {
+    padding-top: calc(var(--nav-h) + 22px);
+  }
+
+  .hero-stats {
     grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .steps-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-showcase {
+    min-height: 360px;
+  }
+
+  .showcase-main {
+    width: 100%;
   }
 
   .showcase-float-left,
   .showcase-float-right {
     display: none;
+  }
+
+  .promise-card {
+    flex: 0 0 84vw;
   }
 }

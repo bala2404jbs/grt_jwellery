@@ -55,7 +55,7 @@ export default function Showrooms() {
             padding: 20,
             marginTop: 28,
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
             gap: 16,
             alignItems: 'end',
           }}
@@ -122,7 +122,7 @@ export default function Showrooms() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 310px), 1fr))',
             gap: 24,
             marginTop: 26,
           }}
@@ -258,7 +258,7 @@ export default function Showrooms() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))',
             gap: 20,
             marginTop: 28,
           }}

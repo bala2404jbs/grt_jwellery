@@ -75,7 +75,7 @@ export default function SavingsPlans() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
             gap: 20,
             marginTop: 32,
           }}
@@ -140,7 +140,7 @@ export default function SavingsPlans() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
               gap: 32,
               alignItems: 'center',
             }}
@@ -192,13 +192,7 @@ export default function SavingsPlans() {
                   />
                 </div>
 
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                    gap: 12,
-                  }}
-                >
+                <div className="split-2">
                   <div className="card-glass" style={{ padding: 14 }}>
                     <div style={{ fontSize: '0.76rem', color: 'var(--muted)' }}>
                       Your {plan.durationMonths}-Month Contribution

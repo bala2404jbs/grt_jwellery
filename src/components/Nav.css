@@ -284,7 +284,65 @@
 }
 
 @media (max-width: 600px) {
+  .site-header {
+    padding: 8px 12px;
+  }
+
+  .nav-shell {
+    height: 62px;
+    padding: 0 10px 0 12px;
+    gap: 8px;
+  }
+
+  .nav-brand {
+    gap: 8px;
+  }
+
+  .nav-brand-name {
+    font-size: 0.84rem;
+    letter-spacing: 0.06em;
+  }
+
+  .nav-brand-sub {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+  }
+
+  .nav-actions {
+    gap: 6px;
+  }
+
   .rate-city-label {
+    display: none;
+  }
+
+  .rate-pill-btn {
+    padding: 6px 9px;
+    gap: 5px;
+    font-size: 0.72rem;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .rate-popover {
+    position: fixed;
+    top: 76px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+
+  .concierge-btn {
+    padding: 10px 14px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 390px) {
+  .nav-brand-sub {
     display: none;
   }
 }

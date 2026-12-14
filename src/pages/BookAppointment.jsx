@@ -72,14 +72,14 @@ export default function BookAppointment() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 310px), 1fr))',
             gap: 28,
             marginTop: 32,
           }}
         >
           <form onSubmit={handleSubmit} className="card" style={{ padding: 'clamp(22px, 4vw, 34px)' }}>
             {/* Mode Switch */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 22 }}>
+            <div className="split-2" style={{ marginBottom: 22 }}>
               <button
                 type="button"
                 className={`btn btn-sm ${mode === 'video' ? 'btn-primary' : 'btn-secondary'}`}
@@ -117,7 +117,7 @@ export default function BookAppointment() {
                 </select>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div className="split-2">
                 <div>
                   <label className="field-label" htmlFor="bk-date">
                     Preferred Date
@@ -173,7 +173,7 @@ export default function BookAppointment() {
                 </select>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div className="split-2">
                 <div>
                   <label className="field-label" htmlFor="bk-name">
                     Full Name

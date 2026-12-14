@@ -49,7 +49,7 @@ export default function CollectionDetail() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
             gap: 'clamp(28px, 4vw, 56px)',
             alignItems: 'start',
           }}

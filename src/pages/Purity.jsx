@@ -58,7 +58,7 @@ export default function Purity() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 310px), 1fr))',
             gap: 24,
             marginTop: 32,
           }}
@@ -120,7 +120,7 @@ export default function Purity() {
                 Every 22K &amp; 18K piece carries three laser-etched marks verifiable in the official
                 BIS Care app:
               </p>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 110px), 1fr))', gap: 10 }}>
                 <div className="card-glass" style={{ padding: 12, textAlign: 'center' }}>
                   <div style={{ fontWeight: 700, color: 'var(--gold)', fontSize: '1.1rem' }}>BIS △</div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginTop: 4 }}>
@@ -169,7 +169,7 @@ export default function Purity() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
               gap: 28,
               alignItems: 'start',
             }}

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AnimatePresence,
@@ -37,6 +37,17 @@ import './Home.css';
 export default function Home() {
   const { city, currentRate, updatedAt, formatINR } = useGoldRates();
   const reduced = useReducedMotion();
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth > 980 : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 981px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   // Hero pointer-parallax tilt
   const pointerX = useMotionValue(0);
@@ -242,7 +253,7 @@ export default function Home() {
           <div className="promises-sticky">
             <motion.div
               className="promises-rail"
-              style={reduced ? {} : { x: railX }}
+              style={reduced || !isDesktop ? {} : { x: railX }}
             >
               {BRAND.promises.map((item) => (
                 <article key={item.number} className="promise-card">
