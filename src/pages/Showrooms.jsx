@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Clock, ExternalLink, LocateFixed, MapPin, Phone, Sparkles, Video } from 'lucide-react';
 import { SHOWROOMS } from '../data/showrooms';
@@ -45,10 +45,36 @@ export default function Showrooms() {
   const activeShowroom =
     filtered.find((s) => s.id === activeId) || filtered[0] || SHOWROOMS[0];
 
-  const handleFindNearest = () => {
+  useEffect(() => {
+    if (!userCoords) return;
+    let closest = SHOWROOMS[0];
+    let minKm = Infinity;
+    SHOWROOMS.forEach((s) => {
+      const d = haversineKm(userCoords.lat, userCoords.lng, s.lat, s.lng);
+      if (d < minKm) {
+        minKm = d;
+        closest = s;
+      }
+    });
+    setActiveId(closest.id);
+  }, [userCoords]);
+
+  const handleFindNearest = async () => {
     setSelectedState('All');
     setSelectedCity('All');
-    detectNearestCity();
+    const result = await detectNearestCity();
+    if (result?.coords) {
+      let closest = SHOWROOMS[0];
+      let minKm = Infinity;
+      SHOWROOMS.forEach((s) => {
+        const d = haversineKm(result.coords.lat, result.coords.lng, s.lat, s.lng);
+        if (d < minKm) {
+          minKm = d;
+          closest = s;
+        }
+      });
+      setActiveId(closest.id);
+    }
   };
 
   return (

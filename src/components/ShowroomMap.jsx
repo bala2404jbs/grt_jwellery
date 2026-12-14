@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useTheme } from '../hooks/useTheme';
+import { haversineKm } from '../utils/geo';
 
 const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_KEY || '9BSPdkbfE2rv2sjl4BUk';
 
@@ -33,6 +34,7 @@ export function ShowroomMap({ showrooms, activeId, onSelect, userCoords }) {
   const mapRef = useRef(null);
   const tileLayerRef = useRef(null);
   const markersLayerRef = useRef(null);
+  const prevUserCoordsRef = useRef(null);
   const { theme } = useTheme();
 
   // Initialize Leaflet map instance once
@@ -118,8 +120,38 @@ export function ShowroomMap({ showrooms, activeId, onSelect, userCoords }) {
     }
 
     const active = showrooms.find((s) => s.id === activeId);
-    if (active) {
-      map.flyTo([active.lat, active.lng], showrooms.length === 1 ? 13 : 11, {
+
+    if (userCoords && active) {
+      L.polyline(
+        [
+          [userCoords.lat, userCoords.lng],
+          [active.lat, active.lng],
+        ],
+        {
+          color: '#f6dc9b',
+          weight: 2,
+          dashArray: '6 6',
+          opacity: 0.78,
+        }
+      ).addTo(layer);
+    }
+
+    const userCoordsChanged = prevUserCoordsRef.current !== userCoords;
+    prevUserCoordsRef.current = userCoords;
+
+    if (userCoords && active && userCoordsChanged) {
+      const distKm = haversineKm(userCoords.lat, userCoords.lng, active.lat, active.lng);
+      if (distKm <= 350) {
+        const pairBounds = L.latLngBounds([
+          [userCoords.lat, userCoords.lng],
+          [active.lat, active.lng],
+        ]);
+        map.flyToBounds(pairBounds, { padding: [54, 54], maxZoom: 13, duration: 0.75 });
+      } else {
+        map.flyTo([active.lat, active.lng], 12, { duration: 0.75 });
+      }
+    } else if (active) {
+      map.flyTo([active.lat, active.lng], showrooms.length === 1 ? 13 : 12, {
         duration: 0.65,
       });
     } else if (showrooms.length > 0) {

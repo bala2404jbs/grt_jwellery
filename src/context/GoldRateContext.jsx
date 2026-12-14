@@ -187,27 +187,36 @@ export function GoldRateProvider({ children }) {
   const detectNearestCity = useCallback(() => {
     if (!navigator?.geolocation) {
       setGeoError('Geolocation is not supported by your browser.');
-      return;
+      return Promise.resolve(null);
     }
     setIsDetectingCity(true);
     setGeoError('');
 
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const { latitude, longitude } = pos.coords;
-        setUserCoords({ lat: latitude, lng: longitude });
-        const nearest = findNearestCity(latitude, longitude);
-        setCity(nearest.city);
-        const revLabel = await reverseGeocodeLabel(latitude, longitude);
-        setGeoLabel(revLabel ? `${revLabel} → ${nearest.city} Desk` : `${nearest.city} (${nearest.distanceKm} km)`);
-        setIsDetectingCity(false);
-      },
-      () => {
-        setGeoError('Location permission denied. Select city manually.');
-        setIsDetectingCity(false);
-      },
-      { enableHighAccuracy: false, timeout: 7000 }
-    );
+    return new Promise((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const { latitude, longitude } = pos.coords;
+          const coords = { lat: latitude, lng: longitude };
+          setUserCoords(coords);
+          const nearest = findNearestCity(latitude, longitude);
+          setCity(nearest.city);
+          const revLabel = await reverseGeocodeLabel(latitude, longitude);
+          setGeoLabel(
+            revLabel
+              ? `${revLabel} → ${nearest.city} Desk`
+              : `${nearest.city} (${nearest.distanceKm} km)`
+          );
+          setIsDetectingCity(false);
+          resolve({ coords, ...nearest });
+        },
+        () => {
+          setGeoError('Location permission denied. Select city manually.');
+          setIsDetectingCity(false);
+          resolve(null);
+        },
+        { enableHighAccuracy: true, timeout: 9000, maximumAge: 30000 }
+      );
+    });
   }, [setCity]);
 
   const currentRate = liveState.allRates[city] || liveState.allRates.Chennai;
